@@ -44,7 +44,21 @@ export default function RegisterPage() {
       });
 
       if (res.error) {
-        setError(res.error.message || "Could not create account. Email may already be registered.");
+        const status = res.error.status;
+        const code = res.error.code || "";
+        if (res.error.message) {
+          setError(res.error.message);
+        } else if (status === 422 || code.includes("ALREADY_EXISTS")) {
+          setError("This email is already registered. Try signing in instead.");
+        } else if (status === 429) {
+          setError("Too many signup attempts. Please wait a minute and try again.");
+        } else if (status === 403) {
+          setError("Request blocked by security check (origin mismatch). Please refresh and try again.");
+        } else {
+          setError(
+            `Could not create account${status ? ` (HTTP ${status})` : ""}. Please try again.`
+          );
+        }
         setSubmitting(false);
         return;
       }

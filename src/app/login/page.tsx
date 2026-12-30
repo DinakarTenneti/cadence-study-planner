@@ -32,7 +32,16 @@ function LoginForm() {
       });
 
       if (res.error) {
-        setError(res.error.message || "Invalid email or password.");
+        const status = res.error.status;
+        if (res.error.message) {
+          setError(res.error.message);
+        } else if (status === 429) {
+          setError("Too many sign-in attempts. Please wait a minute and try again.");
+        } else if (status === 403) {
+          setError("Request blocked by security check (origin mismatch). Please refresh and try again.");
+        } else {
+          setError("Invalid email or password.");
+        }
         setSubmitting(false);
         return;
       }

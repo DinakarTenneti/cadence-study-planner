@@ -23,8 +23,10 @@ function createAuth() {
           "http://localhost:3000",
           "http://localhost:3001",
           "http://localhost:3002",
+          "http://localhost:3003",
           "http://127.0.0.1:3000",
           "http://127.0.0.1:3001",
+          "http://127.0.0.1:3002",
         ],
     database: drizzleAdapter(getDb(), {
       provider: "pg",
@@ -56,8 +58,8 @@ function createAuth() {
       max: 60,
       storage: "database",
       customRules: {
-        "/sign-in/email": { window: 60, max: 10 },
-        "/sign-up/email": { window: 60, max: 6 },
+        "/sign-in/email": { window: 60, max: isProd ? 10 : 30 },
+        "/sign-up/email": { window: 60, max: isProd ? 6 : 20 },
       },
     },
     advanced: {
