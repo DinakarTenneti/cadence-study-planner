@@ -6,6 +6,27 @@ import * as schema from "@/db/schema";
 
 const isProd = process.env.NODE_ENV === "production";
 
+function getTrustedOrigins(): string[] | undefined {
+  if (!isProd) {
+    return [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:3002",
+      "http://localhost:3003",
+      "http://127.0.0.1:3000",
+      "http://127.0.0.1:3001",
+      "http://127.0.0.1:3002",
+    ];
+  }
+  const origins = new Set<string>();
+  if (process.env.BETTER_AUTH_URL) origins.add(process.env.BETTER_AUTH_URL.replace(/\/$/, ""));
+  if (process.env.VERCEL_URL) origins.add(`https://${process.env.VERCEL_URL}`);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  return origins.size > 0 ? Array.from(origins) : undefined;
+}
+
 function createAuth() {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret && isProd) {
@@ -17,17 +38,7 @@ function createAuth() {
   return betterAuth({
     secret: secret || "dev-only-insecure-secret-change-me-in-env-local-32bytes",
     baseURL: process.env.BETTER_AUTH_URL || undefined,
-    trustedOrigins: isProd
-      ? undefined
-      : [
-          "http://localhost:3000",
-          "http://localhost:3001",
-          "http://localhost:3002",
-          "http://localhost:3003",
-          "http://127.0.0.1:3000",
-          "http://127.0.0.1:3001",
-          "http://127.0.0.1:3002",
-        ],
+    trustedOrigins: getTrustedOrigins(),
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       schema: {
